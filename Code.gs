@@ -1,13 +1,17 @@
-// ===== GBOT registration backend (Google Apps Script) =====
-// Paste this into Extensions > Apps Script of your Google Sheet.
-
-const SHEET_NAME = "Registrations";          // name of the tab in your sheet
-const FOLDER_ID  = "PASTE_DRIVE_FOLDER_ID";  // Drive folder where screenshots are saved
+const SHEET_NAME = "Registrations";
+const FOLDER_ID  = "PASTE_DRIVE_FOLDER_ID";
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // Use the named tab, or the first tab if the name doesn't match
+    let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Timestamp", "Name", "Branch", "Year", "Email", "Member", "Laptop", "Payment Proof"]);
+    }
 
     let proofUrl = "";
     if (data.proof) {
@@ -22,7 +26,7 @@ function doPost(e) {
 
     sheet.appendRow([
       new Date(), data.name, data.department, data.year,
-      data.email, data.member, proofUrl
+      data.email, data.member, data.laptop, proofUrl
     ]);
 
     return json({ ok: true });
