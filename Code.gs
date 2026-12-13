@@ -1,5 +1,5 @@
 const SHEET_NAME = "Registrations";
-const FOLDER_ID  = "https://drive.google.com/drive/u/0/folders/1OGfY7F5olWJok1kCq6G2kIJcMXfd-5Og";
+const FOLDER_ID  = "1OGfY7F5olWJok1kCq6G2kIJcMXfd-5Og";
 
 function doPost(e) {
   try {
