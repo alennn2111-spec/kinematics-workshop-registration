@@ -1,18 +1,34 @@
 const SHEET_NAME = "Registrations";
 const FOLDER_ID  = "1OGfY7F5olWJok1kCq6G2kIJcMXfd-5Og";
+const EMAIL_COL  = 5; // Email is column E
 
 function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000); // stops two people submitting at the same moment
+
   try {
     const data = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const email = String(data.email || "").trim().toLowerCase();
+    if (!email) return json({ ok: false, error: "Email is required." });
 
-    // Use the named tab, or the first tab if the name doesn't match
-    let sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
 
     if (sheet.getLastRow() === 0) {
       sheet.appendRow(["Timestamp", "Name", "Branch", "Year", "Email", "Member", "Laptop", "Payment Proof"]);
     }
 
+    // Check whether this email is already in the sheet
+    const rows = sheet.getLastRow() - 1;
+    if (rows > 0) {
+      const emails = sheet.getRange(2, EMAIL_COL, rows, 1).getValues()
+        .map(r => String(r[0]).trim().toLowerCase());
+      if (emails.includes(email)) {
+        return json({ ok: false, error: "This email is already registered." });
+      }
+    }
+
+    // Save the screenshot only after the email check passes
     let proofUrl = "";
     if (data.proof) {
       const folder = DriveApp.getFolderById(FOLDER_ID);
@@ -32,6 +48,8 @@ function doPost(e) {
     return json({ ok: true });
   } catch (err) {
     return json({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
   }
 }
 
