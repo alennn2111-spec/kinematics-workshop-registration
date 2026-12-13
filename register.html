@@ -114,8 +114,15 @@ input[type=file]::file-selector-button{
     </div>
 
     <div class="field">
-      <label class="lbl" for="department">Department</label>
-      <input type="text" id="department" name="department" placeholder="e.g. Mechanical Engineering" required>
+      <label class="lbl" for="department">Branch</label>
+      <select id="department" name="department" required>
+        <option value="" disabled selected>Select your branch</option>
+        <option value="Mechanical Engineering">Mechanical Engineering</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Electronics Engineering">Electronics Engineering</option>
+        <option value="Electrical Engineering">Electrical Engineering</option>
+        <option value="Civil Engineering">Civil Engineering</option>
+      </select>
     </div>
 
     <div class="field">
@@ -126,8 +133,6 @@ input[type=file]::file-selector-button{
         <option value="2nd year">2nd year</option>
         <option value="3rd year">3rd year</option>
         <option value="4th year">4th year</option>
-        <option value="5th year">5th year</option>
-        <option value="Postgraduate">Postgraduate</option>
       </select>
     </div>
 
@@ -143,6 +148,16 @@ input[type=file]::file-selector-button{
         <label for="mem-yes">Yes</label>
         <input class="sr" type="radio" id="mem-no" name="member" value="no">
         <label for="mem-no">No</label>
+      </div>
+      
+    </fieldset>
+        <fieldset class="field" style="border:0">
+      <legend class="lbl">Do you have a laptop?</legend>
+      <div class="choice">
+        <input class="sr" type="radio" id="lap-yes" name="laptop" value="yes">
+        <label for="lap-yes">Yes</label>
+        <input class="sr" type="radio" id="lap-no" name="laptop" value="no">
+        <label for="lap-no">No</label>
       </div>
     </fieldset>
 
@@ -215,10 +230,12 @@ input[type=file]::file-selector-button{
     const year = $("year").value;
     const email = $("email").value.trim();
     const memberChoice = document.querySelector('input[name="member"]:checked');
+    const laptopChoice = document.querySelector('input[name="laptop"]:checked');
 
     if (!name || !department || !year) return showError("Please fill in all the fields.");
     if (!$("email").checkValidity()) return showError("Please enter a valid email address.");
     if (!memberChoice) return showError("Please tell us if you are a GBOT member.");
+    if (!laptopChoice) return showError("Please tell us if you have a laptop.");
 
     const isMember = memberChoice.value === "yes";
     const file = proof.files[0];
@@ -239,7 +256,8 @@ input[type=file]::file-selector-button{
     try {
       const payload = {
         name, department, year, email,
-        member: isMember ? "Yes" : "No"
+        member: isMember ? "Yes" : "No",
+        laptop: laptopChoice.value === "yes" ? "Yes" : "No"
       };
 
       if (file) {
